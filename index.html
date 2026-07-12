@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'none'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none';"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f5f4ef" />
+    <meta
+      name="description"
+      content="按照长度、字符类别、允许符号、首尾位置和重复限制生成合规密码。所有处理均在浏览器本地完成。"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:site_name" content="Qrzzzz" />
+    <meta property="og:title" content="密码规则生成器 · Qrzzzz" />
+    <meta
+      property="og:description"
+      content="按照长度、字符类别、允许符号、首尾位置和重复限制生成合规密码。所有处理均在浏览器本地完成。"
+    />
+    <meta property="og:image" content="https://qrzzzz.github.io/password-generator/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="密码规则生成器，按规则生成真正能用的密码" />
+    <link rel="canonical" href="https://qrzzzz.github.io/password-generator/" />
+    <link rel="icon" type="image/svg+xml" href="/password-generator/favicon.svg" />
+    <script src="/password-generator/theme-init.js"></script>
+    <title>密码规则生成器 · Qrzzzz</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>密码规则生成器需要 JavaScript 才能在浏览器本地生成和验证密码。</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

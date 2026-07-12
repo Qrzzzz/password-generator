@@ -1,0 +1,16 @@
+import { createRoot } from "react-dom/client";
+import App from "./App";
+import "./styles/tokens.css";
+import "./styles/base.css";
+import "./styles/layout.css";
+import "./styles/controls.css";
+import "./styles/generator.css";
+import "./styles/responsive.css";
+
+const root = document.getElementById("root");
+
+if (!root) {
+  throw new Error("Application root element is missing");
+}
+
+createRoot(root).render(<App />);
