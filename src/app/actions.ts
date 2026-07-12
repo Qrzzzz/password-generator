@@ -5,13 +5,11 @@ import type {
   ValidationResult,
 } from "../core/types";
 
-export type GeneratorMode = "simple" | "advanced";
 export type PasswordVisibility = "shown" | "hidden";
 export type GenerationStatus = "idle" | "pending" | "valid" | "invalid" | "unsupported";
 export type CopyStatus = "idle" | "copied" | "failed";
 
 export type GeneratorAction =
-  | { type: "set-mode"; mode: GeneratorMode }
   | { type: "set-rules"; rules: PasswordRules }
   | { type: "generation-pending" }
   | {

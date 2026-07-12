@@ -23,7 +23,7 @@ test("keeps the generated password out of URLs and persistent browser storage", 
     () =>
       (window as typeof window & { __privacyTestPassword?: string }).__privacyTestPassword ?? "",
   );
-  expect(password).toMatch(/^.{16}$/);
+  expect(password).toMatch(/^.{18}$/);
 
   const state = await page.evaluate(async (secret) => {
     const readValues = (storage: Storage) =>
@@ -68,8 +68,8 @@ test("does not issue requests after initial resources have loaded", async ({ pag
 
   await page.getByRole("button", { name: "重新生成" }).click();
   await expect(page.getByRole("button", { name: "复制密码" })).toBeEnabled();
-  await page.getByRole("tab", { name: "高级模式" }).click();
-  await expect(page.getByRole("tabpanel", { name: "高级模式" })).toBeVisible();
+  await page.getByRole("button", { name: "更多规则" }).click();
+  await expect(page.getByText("更多规则", { exact: true }).last()).toBeVisible();
 
   expect(laterRequests).toEqual([]);
 });

@@ -4,10 +4,9 @@ import type {
   RuleDiagnostic,
   ValidationResult,
 } from "../core/types";
-import type { CopyStatus, GenerationStatus, GeneratorMode, PasswordVisibility } from "./actions";
+import type { CopyStatus, GenerationStatus, PasswordVisibility } from "./actions";
 
 export interface GeneratorState {
-  mode: GeneratorMode;
   rules: PasswordRules;
   normalizedRules: NormalizedRules | null;
   diagnostics: RuleDiagnostic[];
@@ -20,7 +19,6 @@ export interface GeneratorState {
 
 export function createInitialState(rules: PasswordRules): GeneratorState {
   return {
-    mode: "simple",
     rules,
     normalizedRules: null,
     diagnostics: [],

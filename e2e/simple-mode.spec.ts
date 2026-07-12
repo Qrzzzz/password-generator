@@ -17,30 +17,28 @@ test.beforeEach(async ({ page }) => {
 
 test("loads from the project path and immediately generates a valid default", async ({ page }) => {
   await expect(page).toHaveTitle("密码规则生成器 · Qrzzzz");
-  await expect(
-    page.getByRole("heading", { name: "按规则，生成一条真正能用的密码。" }),
-  ).toBeVisible();
-  await expect(page.getByRole("tab", { name: "简单模式" })).toHaveAttribute(
-    "aria-selected",
-    "true",
+  await expect(page.getByRole("heading", { name: "密码生成器" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "更多规则" })).toHaveAttribute(
+    "aria-expanded",
+    "false",
   );
 
   const output = page.locator("output");
   await expect(output).toHaveAttribute("aria-label", "当前生成的密码");
-  await expect(output).toHaveText(/^.{16}$/);
+  await expect(output).toHaveText(/^.{18}$/);
   await expect(page.getByRole("button", { name: "复制密码" })).toBeEnabled();
-  await expect(page.getByText("系统级加密安全随机")).toBeVisible();
+  await expect(page.getByText("系统级加密安全随机")).toBeHidden();
 });
 
 test("switches quick presets and regenerates without persisting the result", async ({ page }) => {
   const output = page.locator("output");
   const initial = await output.textContent();
 
-  await page.getByRole("button", { name: /仅字母数字/ }).click();
+  await page.getByRole("combobox", { name: "方案" }).selectOption("alphanumeric");
   await expect(output).toHaveAttribute("aria-label", "当前生成的密码");
-  await expect(output).toHaveText(/^[A-Za-z0-9]{16}$/);
+  await expect(output).toHaveText(/^[A-Za-z0-9]{18}$/);
 
-  await page.getByRole("button", { name: /更长密码/ }).click();
+  await page.getByRole("combobox", { name: "方案" }).selectOption("strong");
   await expect(output).toHaveText(/^.{24}$/);
   expect(await output.textContent()).not.toBe(initial);
 });
@@ -72,8 +70,9 @@ test("regenerates and can hide or clear the in-memory result", async ({ page }) 
 
   await page.getByRole("button", { name: "隐藏" }).click();
   await expect(output).toHaveAttribute("aria-label", "密码已遮挡");
-  await expect(output).toHaveText(/^•{16}$/);
+  await expect(output).toHaveText(/^•{18}$/);
 
+  await page.getByLabel("更多结果操作").click();
   await page.getByRole("button", { name: "清除结果" }).click();
   await expect(output).toHaveText("尚无结果");
   await expect(page.getByRole("button", { name: "复制密码" })).toBeDisabled();

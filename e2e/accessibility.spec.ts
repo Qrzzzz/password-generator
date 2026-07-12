@@ -4,13 +4,13 @@ test("provides landmarks, labels, native controls, and an output element", async
   await page.goto("./");
 
   await expect(page.getByRole("banner")).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "站点导航" })).toBeVisible();
   await expect(page.getByRole("main")).toBeVisible();
   await expect(page.getByRole("contentinfo")).toBeVisible();
   await expect(page.locator("output")).toHaveCount(1);
   expect(await page.locator('[aria-live="polite"]').count()).toBeGreaterThan(0);
 
-  await page.getByRole("tab", { name: "高级模式" }).click();
+  await page.getByRole("button", { name: "更多规则" }).click();
+  await page.getByRole("button", { name: "长度、字符数量与允许符号" }).click();
   const unlabeled = await page.locator("input, select, textarea").evaluateAll((elements) =>
     elements
       .filter((element) => {
@@ -27,29 +27,25 @@ test("provides landmarks, labels, native controls, and an output element", async
   expect(unlabeled).toEqual([]);
 });
 
-test("supports keyboard tab selection with arrow keys", async ({ page }) => {
+test("supports keyboard disclosure of advanced rule groups", async ({ page }) => {
   await page.goto("./");
-  const simple = page.getByRole("tab", { name: "简单模式" });
-  const advanced = page.getByRole("tab", { name: "高级模式" });
-
-  await simple.focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(advanced).toBeFocused();
-  await expect(advanced).toHaveAttribute("aria-selected", "true");
-
-  await page.keyboard.press("ArrowLeft");
-  await expect(simple).toBeFocused();
-  await expect(simple).toHaveAttribute("aria-selected", "true");
+  const moreRules = page.getByRole("button", { name: "更多规则" });
+  await moreRules.focus();
+  await page.keyboard.press("Enter");
+  await expect(moreRules).toHaveAttribute("aria-expanded", "true");
+  const group = page.getByRole("button", { name: "长度、字符数量与允许符号" });
+  await group.focus();
+  await page.keyboard.press("Space");
+  await expect(group).toHaveAttribute("aria-expanded", "true");
 });
 
 test("keeps primary interactive targets at least 44 by 44 CSS pixels", async ({ page }) => {
   await page.goto("./");
   const targets = [
-    ["简单模式", page.getByRole("tab", { name: "简单模式" })],
-    ["高级模式", page.getByRole("tab", { name: "高级模式" })],
     ["复制密码", page.getByRole("button", { name: "复制密码" })],
     ["重新生成", page.getByRole("button", { name: "重新生成" })],
     ["隐藏", page.getByRole("button", { name: "隐藏" })],
+    ["更多规则", page.getByRole("button", { name: "更多规则" })],
   ] as const;
 
   for (const [name, target] of targets) {

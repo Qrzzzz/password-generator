@@ -3,8 +3,6 @@ import type { GeneratorState } from "./state";
 
 export function generatorReducer(state: GeneratorState, action: GeneratorAction): GeneratorState {
   switch (action.type) {
-    case "set-mode":
-      return { ...state, mode: action.mode, copyStatus: "idle" };
     case "set-rules":
       return {
         ...state,

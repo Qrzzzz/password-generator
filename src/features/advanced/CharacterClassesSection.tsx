@@ -3,6 +3,7 @@ import type { CharacterClassId, PasswordRules } from "../../core/types";
 interface CharacterClassesSectionProps {
   rules: PasswordRules;
   onChange: (rules: PasswordRules) => void;
+  showEnabledToggles?: boolean;
 }
 
 const CLASS_LABELS: Record<CharacterClassId, { name: string; sample: string }> = {
@@ -20,7 +21,11 @@ function parseCount(value: string, fallback: number): number {
   return Number.isFinite(parsed) ? Math.trunc(parsed) : fallback;
 }
 
-export function CharacterClassesSection({ rules, onChange }: CharacterClassesSectionProps) {
+export function CharacterClassesSection({
+  rules,
+  onChange,
+  showEnabledToggles = true,
+}: CharacterClassesSectionProps) {
   const updateClass = (
     id: CharacterClassId,
     patch: Partial<PasswordRules["classes"][CharacterClassId]>,
@@ -52,18 +57,27 @@ export function CharacterClassesSection({ rules, onChange }: CharacterClassesSec
           const value = rules.classes[id];
           return (
             <div className="class-row" key={id}>
-              <label className="class-toggle">
-                <input
-                  id={`class-${id}`}
-                  type="checkbox"
-                  checked={value.enabled}
-                  onChange={(event) => updateClass(id, { enabled: event.currentTarget.checked })}
-                />
-                <span>
-                  <strong>{CLASS_LABELS[id].name}</strong>
-                  <small>{CLASS_LABELS[id].sample}</small>
-                </span>
-              </label>
+              {showEnabledToggles ? (
+                <label className="class-toggle">
+                  <input
+                    id={`class-${id}`}
+                    type="checkbox"
+                    checked={value.enabled}
+                    onChange={(event) => updateClass(id, { enabled: event.currentTarget.checked })}
+                  />
+                  <span>
+                    <strong>{CLASS_LABELS[id].name}</strong>
+                    <small>{CLASS_LABELS[id].sample}</small>
+                  </span>
+                </label>
+              ) : (
+                <div className="class-toggle">
+                  <span>
+                    <strong>{CLASS_LABELS[id].name}</strong>
+                    <small>{CLASS_LABELS[id].sample}</small>
+                  </span>
+                </div>
+              )}
               <label>
                 <span className="mobile-field-label">最少</span>
                 <input
