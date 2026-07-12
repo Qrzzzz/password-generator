@@ -136,13 +136,11 @@ export default function App() {
           className={`workbench${moreRulesOpen ? " is-expanded" : ""}`}
           aria-label="密码生成工作台"
         >
-          <nav className="workbench-tabs" aria-label="生成器板块">
+          <div className="workbench-tabs" role="group" aria-label="生成器视图">
             <button
               className={`workbench-tab${moreRulesOpen ? "" : " is-active"}`}
               type="button"
               aria-label="快速生成"
-              aria-current={moreRulesOpen ? undefined : "page"}
-              aria-controls="quick-rules-panel"
               onClick={() => setMoreRulesOpen(false)}
             >
               <span className="tab-icon tab-icon-spark" aria-hidden="true">
@@ -175,7 +173,7 @@ export default function App() {
                 {moreRulesOpen ? "收起" : "展开"}
               </span>
             </button>
-          </nav>
+          </div>
 
           <PasswordOutput
             password={state.password}

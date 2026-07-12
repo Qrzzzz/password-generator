@@ -29,6 +29,7 @@ test("provides landmarks, labels, native controls, and an output element", async
 
 test("supports keyboard disclosure of advanced rule groups", async ({ page }) => {
   await page.goto("./");
+  await expect(page.getByRole("group", { name: "生成器视图" })).toBeVisible();
   const moreRules = page.getByRole("button", { name: "更多规则" });
   await moreRules.focus();
   await page.keyboard.press("Enter");
@@ -37,6 +38,10 @@ test("supports keyboard disclosure of advanced rule groups", async ({ page }) =>
   await group.focus();
   await page.keyboard.press("Space");
   await expect(group).toHaveAttribute("aria-expanded", "true");
+
+  await page.getByRole("button", { name: "快速生成" }).click();
+  await expect(moreRules).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator("#more-rules-panel")).toBeHidden();
 });
 
 test("keeps primary interactive targets at least 44 by 44 CSS pixels", async ({ page }) => {

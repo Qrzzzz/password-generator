@@ -48,6 +48,28 @@ describe("password generator components", () => {
     await waitFor(() => expect(output.textContent).toHaveLength(24));
   });
 
+  it("exposes the generator view controls as a disclosure group", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    expect(screen.getByRole("group", { name: "生成器视图" })).toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "生成器板块" })).not.toBeInTheDocument();
+
+    const moreRules = screen.getByRole("button", { name: "更多规则" });
+    const moreRulesPanel = document.getElementById("more-rules-panel");
+    expect(moreRules).toHaveAttribute("aria-controls", "more-rules-panel");
+    expect(moreRules).toHaveAttribute("aria-expanded", "false");
+    expect(moreRulesPanel).toHaveAttribute("hidden");
+
+    await user.click(moreRules);
+    expect(moreRules).toHaveAttribute("aria-expanded", "true");
+    expect(moreRulesPanel).not.toHaveAttribute("hidden");
+
+    await user.click(screen.getByRole("button", { name: "快速生成" }));
+    expect(moreRules).toHaveAttribute("aria-expanded", "false");
+    expect(moreRulesPanel).toHaveAttribute("hidden");
+  });
+
   it("invalidates copying and shows a conflict next to the related controls", async () => {
     const user = userEvent.setup();
     render(<App />);
