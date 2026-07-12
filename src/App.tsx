@@ -1,20 +1,15 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { AppFooter } from "./components/AppFooter";
 import { AppHeader } from "./components/AppHeader";
-import { ModeTabs } from "./components/ModeTabs";
 import { PasswordOutput } from "./components/PasswordOutput";
-import { summarizeRules } from "./core";
 import type { PasswordRules } from "./core/types";
-import { AdvancedMode } from "./features/advanced/AdvancedMode";
-import type { ComplianceItem } from "./features/compliance/ComplianceReport";
-import { SimpleMode } from "./features/simple/SimpleMode";
+import { ProgressiveGenerator } from "./features/progressive/ProgressiveGenerator";
 import { DEFAULT_PASSWORD_RULES } from "./features/simple/simplePresets";
 import { useAppearance } from "./hooks/useAppearance";
 import { useClipboard } from "./hooks/useClipboard";
 import { usePageVisibility } from "./hooks/usePageVisibility";
 import { usePasswordGenerator } from "./hooks/usePasswordGenerator";
 import { loadPresets, savePresets, type UserPreset } from "./storage/presets";
-import type { GeneratorMode } from "./app/actions";
 
 function cloneRules(rules: PasswordRules): PasswordRules {
   return structuredClone(rules);
@@ -51,7 +46,6 @@ export default function App() {
     state,
     setRules,
     regenerate,
-    setMode,
     setVisibility,
     toggleVisibility,
     setCopyStatus,
@@ -59,51 +53,11 @@ export default function App() {
   } = usePasswordGenerator(cloneRules(DEFAULT_PASSWORD_RULES));
   const [presets, setPresets] = useState<UserPreset[]>(loadPresets);
   const [presetStatusMessage, setPresetStatusMessage] = useState("");
-  const simpleRulesRef = useRef<PasswordRules>(cloneRules(DEFAULT_PASSWORD_RULES));
-  const advancedRulesRef = useRef<PasswordRules>(cloneRules(DEFAULT_PASSWORD_RULES));
 
   const hidePassword = useCallback((): void => setVisibility("hidden"), [setVisibility]);
   usePageVisibility(hidePassword);
 
-  const summary = useMemo(() => {
-    try {
-      return summarizeRules(state.rules);
-    } catch {
-      return ["当前规则需要修正后才能生成完整摘要。"];
-    }
-  }, [state.rules]);
-
-  const complianceItems = useMemo<ComplianceItem[]>(
-    () =>
-      state.validation?.checks.map((check) => ({
-        id: check.id,
-        label: check.label,
-        passed: check.passed,
-        detail: check.message,
-      })) ?? [],
-    [state.validation],
-  );
-
-  const switchMode = (mode: GeneratorMode): void => {
-    if (mode === state.mode) return;
-    if (mode === "advanced") {
-      setMode(mode);
-      setRules(cloneRules(advancedRulesRef.current));
-      return;
-    }
-
-    advancedRulesRef.current = cloneRules(state.rules);
-    setMode(mode);
-    setRules(cloneRules(simpleRulesRef.current));
-  };
-
-  const selectSimplePreset = (rules: PasswordRules): void => {
-    simpleRulesRef.current = cloneRules(rules);
-    setRules(rules);
-  };
-
-  const updateAdvancedRules = (rules: PasswordRules): void => {
-    advancedRulesRef.current = cloneRules(rules);
+  const updateRules = (rules: PasswordRules): void => {
     setRules(rules);
     setPresetStatusMessage("");
   };
@@ -145,7 +99,6 @@ export default function App() {
       forbiddenSubstrings: [...state.rules.forbiddenSubstrings],
       forbiddenSubstringCaseSensitive: state.rules.forbiddenSubstringCaseSensitive,
     };
-    advancedRulesRef.current = cloneRules(nextRules);
     setRules(nextRules);
     setPresetStatusMessage(`已载入“${preset.name}”；临时禁止片段保持不变。`);
   };
@@ -178,21 +131,7 @@ export default function App() {
       <AppHeader appearance={appearance} onAppearanceChange={setAppearance} />
 
       <main className="page-main">
-        <section className="hero" aria-labelledby="page-title">
-          <p className="hero-kicker">LOCAL UTILITY / 01</p>
-          <h1 id="page-title">按规则，生成一条真正能用的密码。</h1>
-          <p className="hero-description">
-            为普通网站直接生成，也能处理长度、字符类别、允许符号、重复限制和首尾位置等复杂要求。
-          </p>
-          <ul className="trust-list" aria-label="工具特性">
-            <li>Web Crypto</li>
-            <li>完全本地</li>
-            <li>不保存密码</li>
-          </ul>
-        </section>
-
         <section className="workbench" aria-label="密码生成工作台">
-          <ModeTabs value={state.mode} onChange={switchMode} />
           <PasswordOutput
             password={state.password}
             visibility={state.visibility}
@@ -202,47 +141,22 @@ export default function App() {
             passedChecks={state.validation?.passedCount ?? 0}
             totalChecks={state.validation?.totalCount ?? 0}
             onCopy={() => void copyPassword()}
-            onRegenerate={regenerate}
             onToggleVisibility={toggleVisibility}
             onClear={clearResult}
           />
 
-          {state.mode === "simple" ? (
-            <SimpleMode rules={state.rules} onSelectPreset={selectSimplePreset} />
-          ) : (
-            <AdvancedMode
-              rules={state.rules}
-              diagnostics={state.diagnostics}
-              summary={summary}
-              complianceItems={complianceItems}
-              resultIsCurrent={state.generationStatus === "valid"}
-              presets={presets}
-              presetStatusMessage={presetStatusMessage}
-              onRulesChange={updateAdvancedRules}
-              onSavePreset={saveCurrentPreset}
-              onSelectPreset={selectSavedPreset}
-              onDeletePreset={deletePreset}
-            />
-          )}
-        </section>
-
-        <section className="privacy-section" aria-labelledby="privacy-title">
-          <div className="privacy-intro">
-            <p className="eyebrow">PRIVACY / ALGORITHM</p>
-            <h2 id="privacy-title">边界写清楚，结果才可信。</h2>
-          </div>
-          <article className="principle">
-            <h3>只在当前页面处理</h3>
-            <p>
-              页面资源加载完成后不再请求外部服务。密码不进入 URL、浏览器存储、Cookie、日志或预设。
-            </p>
-          </article>
-          <article className="principle">
-            <h3>生成与验证相互独立</h3>
-            <p>
-              所有随机选择都来自 crypto.getRandomValues()；结果只有通过独立规则验证器后才允许复制。
-            </p>
-          </article>
+          <ProgressiveGenerator
+            rules={state.rules}
+            diagnostics={state.diagnostics}
+            presets={presets}
+            presetStatusMessage={presetStatusMessage}
+            onRulesChange={updateRules}
+            onRegenerate={regenerate}
+            regenerateDisabled={state.generationStatus === "unsupported"}
+            onSavePreset={saveCurrentPreset}
+            onSelectPreset={selectSavedPreset}
+            onDeletePreset={deletePreset}
+          />
         </section>
       </main>
 

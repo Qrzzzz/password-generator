@@ -12,7 +12,6 @@ interface PasswordOutputProps {
   passedChecks: number;
   totalChecks: number;
   onCopy: () => void;
-  onRegenerate: () => void;
   onToggleVisibility: () => void;
   onClear: () => void;
 }
@@ -22,7 +21,7 @@ function resultStatusText(status: GenerationStatus): string {
   if (status === "invalid") return "当前规则存在冲突，请修正后再生成。";
   if (status === "unsupported") return "当前浏览器不支持所需的安全随机源，因此无法生成密码。";
   if (status === "idle") return "结果已清除。重新生成可获得一条新密码。";
-  return "密码已通过当前规则的独立验证。";
+  return "已通过检查";
 }
 
 export function PasswordOutput({
@@ -34,7 +33,6 @@ export function PasswordOutput({
   passedChecks,
   totalChecks,
   onCopy,
-  onRegenerate,
   onToggleVisibility,
   onClear,
 }: PasswordOutputProps) {
@@ -61,23 +59,10 @@ export function PasswordOutput({
       className={`password-output status-${generationStatus}`}
       aria-labelledby="password-result-title"
     >
-      <div className="result-heading">
-        <div>
-          <p className="eyebrow">生成结果</p>
-          <h2 id="password-result-title">当前密码</h2>
-        </div>
-        <button
-          className="text-button"
-          type="button"
-          onClick={onToggleVisibility}
-          disabled={!password}
-          aria-pressed={visibility === "shown"}
-        >
-          {visibility === "shown" ? "隐藏" : "显示"}
-        </button>
-      </div>
-
-      <div className="password-line">
+      <h2 id="password-result-title" className="sr-only">
+        当前密码
+      </h2>
+      <div className="password-primary-row">
         <output
           ref={outputRef}
           className={shouldMask ? "is-masked" : undefined}
@@ -95,45 +80,39 @@ export function PasswordOutput({
         >
           {displayValue}
         </output>
-      </div>
-
-      <dl className="result-meta" aria-label="密码信息">
-        <div>
-          <dt>长度</dt>
-          <dd>{password?.length ?? "—"}</dd>
-        </div>
-        <div>
-          <dt>字符类别</dt>
-          <dd>{usedClasses.length > 0 ? usedClasses.join("、") : "—"}</dd>
-        </div>
-        <div>
-          <dt>随机源</dt>
-          <dd>系统级加密安全随机</dd>
-        </div>
-        <div>
-          <dt>规则检查</dt>
-          <dd>{totalChecks > 0 ? `${passedChecks} / ${totalChecks} 通过` : "等待生成"}</dd>
-        </div>
-      </dl>
-
-      <div className="result-actions">
-        <CopyButton disabled={!isCurrent} status={copyStatus} onClick={onCopy} />
         <button
-          className="button button-secondary"
+          className="text-button result-visibility"
           type="button"
-          onClick={onRegenerate}
-          disabled={generationStatus === "unsupported"}
-        >
-          重新生成
-        </button>
-        <button
-          className="button button-quiet"
-          type="button"
-          onClick={onClear}
+          onClick={onToggleVisibility}
           disabled={!password}
+          aria-pressed={visibility === "shown"}
         >
-          清除结果
+          {visibility === "shown" ? "隐藏" : "显示"}
         </button>
+        <CopyButton disabled={!isCurrent} status={copyStatus} onClick={onCopy} />
+        <details className="result-menu">
+          <summary aria-label="更多结果操作">···</summary>
+          <div className="result-menu-panel">
+            <dl>
+              <div>
+                <dt>随机源</dt>
+                <dd>系统级加密安全随机</dd>
+              </div>
+              <div>
+                <dt>规则检查</dt>
+                <dd>{totalChecks > 0 ? `${passedChecks} / ${totalChecks} 通过` : "等待生成"}</dd>
+              </div>
+            </dl>
+            <button
+              className="button button-quiet"
+              type="button"
+              onClick={onClear}
+              disabled={!password}
+            >
+              清除结果
+            </button>
+          </div>
+        </details>
       </div>
 
       <StatusMessage
@@ -149,7 +128,9 @@ export function PasswordOutput({
           ? "已复制到剪贴板。"
           : copyStatus === "failed"
             ? "无法写入剪贴板。请显示密码，聚焦结果后按 Enter 选择并手动复制。"
-            : resultStatusText(generationStatus)}
+            : generationStatus === "valid"
+              ? `${password?.length ?? 0} 位 · ${usedClasses.join("、")} · ${resultStatusText(generationStatus)}`
+              : resultStatusText(generationStatus)}
       </StatusMessage>
     </section>
   );

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useReducer, useRef } from "react";
 import { generatorReducer } from "../app/reducer";
 import { createInitialState } from "../app/state";
-import type { CopyStatus, GeneratorMode, PasswordVisibility } from "../app/actions";
+import type { CopyStatus, PasswordVisibility } from "../app/actions";
 import { analyzeRules, generatePassword, validatePassword } from "../core";
 import type { PasswordRules, RuleDiagnostic } from "../core/types";
 
@@ -108,10 +108,6 @@ export function usePasswordGenerator(initialRules: PasswordRules) {
     runGeneration(state.rules, version);
   }, [runGeneration, state.rules]);
 
-  const setMode = useCallback((mode: GeneratorMode): void => {
-    dispatch({ type: "set-mode", mode });
-  }, []);
-
   const setVisibility = useCallback((visibility: PasswordVisibility): void => {
     dispatch({ type: "set-visibility", visibility });
   }, []);
@@ -133,7 +129,6 @@ export function usePasswordGenerator(initialRules: PasswordRules) {
     state,
     setRules,
     regenerate,
-    setMode,
     setVisibility,
     toggleVisibility,
     setCopyStatus,
