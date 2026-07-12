@@ -377,7 +377,14 @@ export function ProgressiveGenerator({
             ) : null}
           </div>
         </aside>
-      ) : null}
+      ) : (
+        <aside
+          id="more-rules-panel"
+          className="more-rules-panel"
+          aria-labelledby="more-rules-tab"
+          hidden
+        />
+      )}
     </>
   );
 }
