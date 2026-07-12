@@ -12,6 +12,8 @@ import { PresetPicker } from "../presets/PresetPicker";
 import { SIMPLE_PRESETS } from "../simple/simplePresets";
 
 interface ProgressiveGeneratorProps {
+  moreRulesOpen: boolean;
+  onMoreRulesOpenChange: (open: boolean) => void;
   rules: PasswordRules;
   diagnostics: RuleDiagnostic[];
   presets: UserPreset[];
@@ -69,6 +71,8 @@ function InlineMessages({ diagnostics }: { diagnostics: RuleDiagnostic[] }) {
 }
 
 export function ProgressiveGenerator({
+  moreRulesOpen,
+  onMoreRulesOpenChange,
   rules,
   diagnostics,
   presets,
@@ -80,7 +84,6 @@ export function ProgressiveGenerator({
   onSelectPreset,
   onDeletePreset,
 }: ProgressiveGeneratorProps) {
-  const [moreRulesOpen, setMoreRulesOpen] = useState(false);
   const [openGroup, setOpenGroup] = useState<RuleGroupId | null>(null);
 
   const activePreset = useMemo(
@@ -125,7 +128,7 @@ export function ProgressiveGenerator({
 
   const revealDiagnostic = (diagnostic: RuleDiagnostic): void => {
     const group = groupForField(diagnostic.fieldId);
-    setMoreRulesOpen(true);
+    onMoreRulesOpenChange(true);
     setOpenGroup(group);
     window.setTimeout(() => {
       const target = document.getElementById(diagnostic.fieldId);
@@ -142,106 +145,114 @@ export function ProgressiveGenerator({
   };
 
   return (
-    <section className="generator-controls" aria-label="密码规则">
-      <div className="preset-row">
-        <label htmlFor="quick-preset">方案</label>
-        <select
-          id="quick-preset"
-          value={activePreset}
-          onChange={(event) => {
-            const preset = SIMPLE_PRESETS.find((item) => item.id === event.currentTarget.value);
-            if (preset) onRulesChange(structuredClone(preset.rules));
-          }}
-        >
-          {SIMPLE_PRESETS.map((preset) => (
-            <option key={preset.id} value={preset.id}>
-              {preset.name}
-            </option>
-          ))}
-          <option value="custom">自定义</option>
-        </select>
-      </div>
+    <>
+      <section id="quick-rules-panel" className="generator-controls" aria-label="快速密码规则">
+        <header className="generator-panel-heading">
+          <div>
+            <p className="panel-kicker">QUICK SETUP</p>
+            <h2>恰到好处的随机性</h2>
+          </div>
+          <p>选择方案，再按需要微调长度与字符组合。</p>
+        </header>
 
-      <div className="length-control">
-        <label htmlFor="password-length">
-          <span>长度</span>
-          <span className="length-value" aria-live="polite">
-            {rules.length.mode === "fixed"
-              ? rules.length.fixed
-              : `${rules.length.min}–${rules.length.max}`}
-          </span>
-        </label>
-        <input
-          id="password-length"
-          type="range"
-          min={1}
-          max={64}
-          value={
-            rules.length.mode === "fixed"
-              ? Math.min(64, Math.max(1, rules.length.fixed))
-              : Math.min(64, Math.max(1, rules.length.max))
-          }
-          onChange={(event) => updateFixedLength(Number(event.currentTarget.value))}
-        />
-        <InlineMessages diagnostics={basicLengthDiagnostics} />
-      </div>
-
-      <div className="basic-class-toggles" role="group" aria-label="使用的字符类别">
-        {CLASS_OPTIONS.map((option) => (
-          <label key={option.id}>
-            <input
-              type="checkbox"
-              checked={rules.classes[option.id].enabled}
-              disabled={rules.characterMode === "custom"}
-              onChange={(event) => toggleClass(option.id, event.currentTarget.checked)}
-            />
-            <span>{option.label}</span>
-          </label>
-        ))}
-      </div>
-      {rules.characterMode === "custom" ? (
-        <p className="custom-mode-note">当前使用自定义字符池，请在“更多规则”中调整。</p>
-      ) : null}
-      <InlineMessages diagnostics={basicClassDiagnostics} />
-
-      <div className="regenerate-row">
-        <button
-          className="button button-secondary"
-          type="button"
-          onClick={onRegenerate}
-          disabled={regenerateDisabled}
-        >
-          重新生成
-        </button>
-      </div>
-
-      {errors.length > 0 ? (
-        <div className="rule-conflict" role="alert">
-          <span>当前规则互相冲突，无法生成密码。</span>
-          <button
-            className="text-button"
-            type="button"
-            onClick={() => revealDiagnostic(errors[0]!)}
+        <div className="preset-row">
+          <label htmlFor="quick-preset">方案</label>
+          <select
+            id="quick-preset"
+            value={activePreset}
+            onChange={(event) => {
+              const preset = SIMPLE_PRESETS.find((item) => item.id === event.currentTarget.value);
+              if (preset) onRulesChange(structuredClone(preset.rules));
+            }}
           >
-            查看冲突项
+            {SIMPLE_PRESETS.map((preset) => (
+              <option key={preset.id} value={preset.id}>
+                {preset.name}
+              </option>
+            ))}
+            <option value="custom">自定义</option>
+          </select>
+        </div>
+
+        <div className="length-control">
+          <label htmlFor="password-length">
+            <span>长度</span>
+            <span className="length-value" aria-live="polite">
+              {rules.length.mode === "fixed"
+                ? rules.length.fixed
+                : `${rules.length.min}–${rules.length.max}`}
+            </span>
+          </label>
+          <input
+            id="password-length"
+            type="range"
+            min={1}
+            max={64}
+            value={
+              rules.length.mode === "fixed"
+                ? Math.min(64, Math.max(1, rules.length.fixed))
+                : Math.min(64, Math.max(1, rules.length.max))
+            }
+            onChange={(event) => updateFixedLength(Number(event.currentTarget.value))}
+          />
+          <InlineMessages diagnostics={basicLengthDiagnostics} />
+        </div>
+
+        <div className="basic-class-toggles" role="group" aria-label="使用的字符类别">
+          {CLASS_OPTIONS.map((option) => (
+            <label key={option.id}>
+              <input
+                type="checkbox"
+                checked={rules.classes[option.id].enabled}
+                disabled={rules.characterMode === "custom"}
+                onChange={(event) => toggleClass(option.id, event.currentTarget.checked)}
+              />
+              <span>{option.label}</span>
+            </label>
+          ))}
+        </div>
+        {rules.characterMode === "custom" ? (
+          <p className="custom-mode-note">当前使用自定义字符池，请在“更多规则”中调整。</p>
+        ) : null}
+        <InlineMessages diagnostics={basicClassDiagnostics} />
+
+        <div className="regenerate-row">
+          <button
+            className="button button-secondary"
+            type="button"
+            onClick={onRegenerate}
+            disabled={regenerateDisabled}
+          >
+            重新生成
           </button>
         </div>
-      ) : null}
 
-      <button
-        className="more-rules-toggle"
-        type="button"
-        aria-expanded={moreRulesOpen}
-        aria-controls="more-rules-panel"
-        onClick={() => setMoreRulesOpen((open) => !open)}
-      >
-        <span>更多规则</span>
-        <span aria-hidden="true">{moreRulesOpen ? "⌃" : "⌄"}</span>
-      </button>
+        {errors.length > 0 ? (
+          <div className="rule-conflict" role="alert">
+            <span>当前规则互相冲突，无法生成密码。</span>
+            <button
+              className="text-button"
+              type="button"
+              onClick={() => revealDiagnostic(errors[0]!)}
+            >
+              查看冲突项
+            </button>
+          </div>
+        ) : null}
+      </section>
 
       {moreRulesOpen ? (
-        <div id="more-rules-panel" className="more-rules-panel">
-          <h2>更多规则</h2>
+        <aside id="more-rules-panel" className="more-rules-panel" aria-labelledby="more-rules-tab">
+          <header className="advanced-panel-heading">
+            <div>
+              <p className="panel-kicker">RULE STUDIO</p>
+              <h2>精细规则</h2>
+            </div>
+            <span className="advanced-count">5 组</span>
+          </header>
+          <p className="advanced-panel-description">
+            按网站要求逐项展开；未启用的规则不会影响当前密码。
+          </p>
 
           <div className="rule-accordion">
             <button
@@ -365,8 +376,8 @@ export function ProgressiveGenerator({
               </div>
             ) : null}
           </div>
-        </div>
+        </aside>
       ) : null}
-    </section>
+    </>
   );
 }
