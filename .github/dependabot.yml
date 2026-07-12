@@ -9,8 +9,33 @@ updates:
       timezone: Asia/Shanghai
     open-pull-requests-limit: 5
     groups:
-      npm-dependencies:
+      react-ecosystem:
+        patterns:
+          - react
+          - react-dom
+          - "@types/react"
+          - "@types/react-dom"
+      lint-toolchain:
+        patterns:
+          - typescript
+          - typescript-eslint
+          - "@typescript-eslint/*"
+          - eslint
+          - "@eslint/*"
+          - "eslint-*"
+        update-types:
+          - minor
+          - patch
+      npm-minor-and-patch:
         patterns: ["*"]
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # Remove once a stable typescript-eslint release officially supports TypeScript 7.
+      - dependency-name: typescript
+        update-types:
+          - "version-update:semver-major"
     commit-message:
       prefix: "chore(deps)"
 
