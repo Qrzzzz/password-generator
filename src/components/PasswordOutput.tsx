@@ -62,6 +62,9 @@ export function PasswordOutput({
       <h2 id="password-result-title" className="sr-only">
         当前密码
       </h2>
+      <span className="result-label" aria-hidden="true">
+        <i /> 已生成密码
+      </span>
       <div className="password-primary-row">
         <output
           ref={outputRef}

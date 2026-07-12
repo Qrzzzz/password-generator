@@ -1,4 +1,57 @@
 @media (max-width: 940px) {
+  .workbench.is-expanded {
+    grid-template-areas:
+      "tabs"
+      "output"
+      "basic"
+      "advanced";
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+  }
+
+  .is-expanded .workbench-tabs {
+    width: min(100%, 560px);
+    grid-template-columns: 1fr 1fr;
+    justify-self: center;
+    gap: 6px;
+    padding: 6px;
+    border: 1px solid color-mix(in srgb, var(--line) 78%, transparent);
+    border-radius: 17px;
+    background: color-mix(in srgb, var(--surface) 86%, transparent);
+    box-shadow: 0 12px 38px rgb(28 29 27 / 6%);
+    backdrop-filter: blur(16px);
+  }
+
+  .is-expanded .workbench-tab {
+    min-height: 58px;
+    padding: 8px 14px;
+    border-radius: 12px;
+  }
+
+  .is-expanded .workbench-tab.is-active {
+    background: var(--surface-raised);
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 58%) inset,
+      0 5px 18px rgb(29 30 28 / 8%);
+  }
+
+  .more-rules-panel {
+    width: 100%;
+    margin-top: 30px;
+    animation-name: rules-panel-enter-mobile;
+  }
+
+  @keyframes rules-panel-enter-mobile {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.99);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
   .advanced-layout {
     grid-template-columns: 1fr;
   }
@@ -415,5 +468,71 @@
   .site-footer {
     align-items: flex-start;
     flex-direction: column;
+  }
+}
+
+@media (max-width: 760px) {
+  .page-main {
+    padding-block: 32px 64px;
+  }
+
+  .generator-panel-heading {
+    gap: 18px;
+  }
+
+  .generator-panel-heading > p {
+    max-width: 240px;
+  }
+}
+
+@media (max-width: 590px) {
+  .workbench-tabs,
+  .is-expanded .workbench-tabs {
+    gap: 4px;
+    padding: 4px;
+    border-radius: 14px;
+  }
+
+  .workbench-tab,
+  .is-expanded .workbench-tab {
+    grid-template-columns: 30px minmax(0, 1fr);
+    gap: 8px;
+    min-height: 54px;
+    padding: 7px 9px;
+    border-radius: 10px;
+  }
+
+  .tab-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+  }
+
+  .tab-copy strong {
+    font-size: 0.82rem;
+  }
+
+  .tab-copy small,
+  .tab-state {
+    display: none;
+  }
+
+  .password-output {
+    border-radius: 16px;
+  }
+
+  .generator-panel-heading {
+    display: block;
+  }
+
+  .generator-panel-heading > p {
+    max-width: none;
+    margin-top: 10px;
+    text-align: left;
+  }
+
+  .more-rules-panel {
+    padding: 22px 18px 14px;
+    border-radius: 16px;
   }
 }

@@ -53,6 +53,7 @@ export default function App() {
   } = usePasswordGenerator(cloneRules(DEFAULT_PASSWORD_RULES));
   const [presets, setPresets] = useState<UserPreset[]>(loadPresets);
   const [presetStatusMessage, setPresetStatusMessage] = useState("");
+  const [moreRulesOpen, setMoreRulesOpen] = useState(false);
 
   const hidePassword = useCallback((): void => setVisibility("hidden"), [setVisibility]);
   usePageVisibility(hidePassword);
@@ -130,8 +131,52 @@ export default function App() {
     <div className="app-shell">
       <AppHeader appearance={appearance} onAppearanceChange={setAppearance} />
 
-      <main className="page-main">
-        <section className="workbench" aria-label="密码生成工作台">
+      <main className={`page-main${moreRulesOpen ? " has-more-rules" : ""}`}>
+        <section
+          className={`workbench${moreRulesOpen ? " is-expanded" : ""}`}
+          aria-label="密码生成工作台"
+        >
+          <nav className="workbench-tabs" aria-label="生成器板块">
+            <button
+              className={`workbench-tab${moreRulesOpen ? "" : " is-active"}`}
+              type="button"
+              aria-label="快速生成"
+              aria-current={moreRulesOpen ? undefined : "page"}
+              aria-controls="quick-rules-panel"
+              onClick={() => setMoreRulesOpen(false)}
+            >
+              <span className="tab-icon tab-icon-spark" aria-hidden="true">
+                ✦
+              </span>
+              <span className="tab-copy">
+                <strong>快速生成</strong>
+                <small>常用设置</small>
+              </span>
+            </button>
+            <button
+              id="more-rules-tab"
+              className={`workbench-tab${moreRulesOpen ? " is-active" : ""}`}
+              type="button"
+              aria-label="更多规则"
+              aria-expanded={moreRulesOpen}
+              aria-controls="more-rules-panel"
+              onClick={() => setMoreRulesOpen((open) => !open)}
+            >
+              <span className="tab-icon tab-icon-sliders" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
+              <span className="tab-copy">
+                <strong>更多规则</strong>
+                <small>精细约束</small>
+              </span>
+              <span className="tab-state" aria-hidden="true">
+                {moreRulesOpen ? "收起" : "展开"}
+              </span>
+            </button>
+          </nav>
+
           <PasswordOutput
             password={state.password}
             visibility={state.visibility}
@@ -146,6 +191,8 @@ export default function App() {
           />
 
           <ProgressiveGenerator
+            moreRulesOpen={moreRulesOpen}
+            onMoreRulesOpenChange={setMoreRulesOpen}
             rules={state.rules}
             diagnostics={state.diagnostics}
             presets={presets}

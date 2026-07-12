@@ -15,7 +15,13 @@ body {
   min-height: 100vh;
   margin: 0;
   overflow-x: hidden;
-  background: var(--canvas);
+  background:
+    radial-gradient(
+      circle at 50% 8%,
+      color-mix(in srgb, var(--accent) 5%, transparent),
+      transparent 29rem
+    ),
+    var(--canvas);
   color: var(--text);
   font-family: var(--font-sans);
   font-size: 16px;

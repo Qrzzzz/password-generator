@@ -56,7 +56,12 @@
 
 .page-main {
   width: min(calc(100% - 40px), 820px);
-  padding-block: 34px 72px;
+  padding-block: 42px 80px;
+  transition: width 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.page-main.has-more-rules {
+  width: min(calc(100% - 40px), var(--page-width));
 }
 
 .hero {
@@ -122,11 +127,183 @@
 }
 
 .workbench {
-  overflow: clip;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-lg);
+  display: grid;
+  grid-template-areas:
+    "tabs"
+    "output"
+    "basic";
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+.workbench.is-expanded {
+  grid-template-areas:
+    "tabs tabs"
+    "output advanced"
+    "basic advanced";
+  grid-template-columns: minmax(0, 1.12fr) minmax(380px, 0.88fr);
+  column-gap: 48px;
+  align-items: start;
+}
+
+.workbench-tabs {
+  grid-area: tabs;
+  width: min(100%, 560px);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  justify-self: center;
+  gap: 6px;
+  margin-bottom: 20px;
+  padding: 6px;
+  border: 1px solid color-mix(in srgb, var(--line) 78%, transparent);
+  border-radius: 17px;
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 45%) inset,
+    0 12px 38px rgb(28 29 27 / 6%);
+  backdrop-filter: blur(16px);
+}
+
+.is-expanded .workbench-tabs {
+  width: 100%;
+  grid-template-columns: minmax(0, 1.12fr) minmax(380px, 0.88fr);
+  gap: 48px;
+  padding: 0;
+  border-width: 0 0 1px;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.workbench-tab {
+  min-width: 0;
+  min-height: 58px;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 11px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text-muted);
+  text-align: left;
+  transition:
+    color var(--transition),
+    background-color var(--transition),
+    box-shadow var(--transition),
+    transform var(--transition);
+}
+
+.workbench-tab:hover {
+  color: var(--text);
+  background: color-mix(in srgb, var(--surface-subtle) 74%, transparent);
+}
+
+.workbench-tab.is-active {
+  background: var(--surface-raised);
+  color: var(--text);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 58%) inset,
+    0 5px 18px rgb(29 30 28 / 8%);
+}
+
+.is-expanded .workbench-tab {
+  min-height: 64px;
+  padding-inline: 8px;
+  border-radius: 0;
+}
+
+.is-expanded .workbench-tab.is-active {
+  background: transparent;
+  box-shadow: inset 0 -2px var(--accent);
+}
+
+.tab-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-subtle);
+  color: var(--text-muted);
+  font-size: 1rem;
+  transition:
+    color var(--transition),
+    border-color var(--transition),
+    background-color var(--transition),
+    transform var(--transition);
+}
+
+.workbench-tab.is-active .tab-icon {
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
+  background: color-mix(in srgb, var(--accent) 11%, var(--surface));
+  color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.tab-icon-sliders {
+  align-content: center;
+  gap: 3px;
+  padding: 8px;
+}
+
+.tab-icon-sliders i {
+  width: 100%;
+  height: 1px;
+  position: relative;
+  display: block;
+  background: currentColor;
+}
+
+.tab-icon-sliders i::after {
+  content: "";
+  width: 4px;
+  height: 4px;
+  position: absolute;
+  top: 50%;
+  border: 1px solid currentColor;
+  border-radius: 50%;
   background: var(--surface);
-  box-shadow: var(--shadow);
+  transform: translateY(-50%);
+}
+
+.tab-icon-sliders i:nth-child(1)::after,
+.tab-icon-sliders i:nth-child(3)::after {
+  left: 3px;
+}
+
+.tab-icon-sliders i:nth-child(2)::after {
+  right: 3px;
+}
+
+.tab-copy {
+  min-width: 0;
+  display: grid;
+  line-height: 1.2;
+}
+
+.tab-copy strong {
+  font-size: 0.9rem;
+  font-weight: 740;
+}
+
+.tab-copy small {
+  margin-top: 3px;
+  color: var(--text-muted);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+}
+
+.tab-state {
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  color: var(--text-muted);
+  font-size: 0.65rem;
+  font-weight: 700;
 }
 
 .advanced-layout {
